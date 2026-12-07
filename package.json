@@ -1,14 +1,16 @@
 {
-  "name": "smart-quiz",
+  "name": "edunex",
   "version": "1.0.0",
-  "description": "Smart Quiz Management and Performance Analysis System (university project)",
+  "description": "EDUNEX Management and Performance Analysis System (university project)",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node server/index.js",
+    "build": "npm run client:build",
     "dev": "node --watch server/index.js",
     "client:dev": "npm --prefix client run dev",
     "client:build": "npm --prefix client install && npm --prefix client run build",
+    "test": "npm --prefix client test",
     "reset-db": "node server/seed/resetDb.js"
   },
   "dependencies": {

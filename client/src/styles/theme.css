@@ -7,15 +7,15 @@
   --font-body: 'DM Sans Variable', 'Segoe UI', system-ui, sans-serif;
 
   --brand: linear-gradient(135deg, #d4a373 0%, #be8a58 50%, #a47141 100%);
-  --canvas: #f8f6f2;
-  --surface: #ffffff;
-  --surface-2: #faf8f5;
-  --line: #e9e3da;
+  --canvas: #e0f0e2;
+  --surface: #edf7ee;
+  --surface-2: #deecdf;
+  --line: #c2dcc4;
   --ink: #17142b;
-  --ink-soft: #5f5b7d;
-  --ink-faint: #9b97b8;
+  --ink-soft: #55526d;
+  --ink-faint: #8a87a0;
   --accent: #a47141;
-  --accent-bg: #f7f1ea;
+  --accent-bg: #f5ede2;
 
   --good: #0f9c73;
   --good-bg: #e0f5ee;

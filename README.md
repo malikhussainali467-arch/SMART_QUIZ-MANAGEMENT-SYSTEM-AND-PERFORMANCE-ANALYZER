@@ -1,4 +1,4 @@
-# Smart Quiz: Quiz Management System (Mids Version)
+# EDUNEX: Quiz Management System (Mids Version)
 
 University project. React + Node.js (Express) + SQL (SQLite). Students take quizzes and review their results and attempt history. Teachers manage subjects, topics, MCQ questions, build quizzes, and inspect quiz results.
 

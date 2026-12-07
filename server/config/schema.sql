@@ -1,5 +1,5 @@
 -- ============================================================
--- SMART QUIZ - MIDS VERSION DATABASE SCHEMA & MIGRATION
+-- EDUNEX - MIDS VERSION DATABASE SCHEMA & MIGRATION
 -- SQLite Database Engine (compatible with DB Browser for SQLite)
 -- File Location: data/quiz.sqlite
 -- ============================================================

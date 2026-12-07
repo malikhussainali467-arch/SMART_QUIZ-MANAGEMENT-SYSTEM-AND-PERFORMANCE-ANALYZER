@@ -17,7 +17,7 @@ export default function StudentDashboard() {
 
   return (
     <>
-      <PageHeader title={`Hi ${firstName}!`} subtitle="Welcome to Smart Quiz. Here is your current progress.">
+      <PageHeader title={`Hi ${firstName}!`} subtitle="Welcome to EDUNEX. Here is your current progress.">
         <Link to="/quizzes" className="btn btn-primary"><BookOpenCheck size={18} /> Browse quizzes</Link>
       </PageHeader>
 

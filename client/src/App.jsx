@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 import Layout from './components/Layout.jsx';
@@ -34,7 +35,7 @@ function ContactRoute() {
       <header className="public-header">
         <Link to="/login" className="brand" style={{ padding: 0 }}>
           <span className="brand-mark"><GraduationCap size={22} /></span>
-          Smart Quiz
+          EDUNEX
         </Link>
         <div className="row" style={{ gap: 10 }}>
           <Link to="/login" className="btn btn-ghost btn-sm">Log in</Link>
@@ -50,6 +51,10 @@ function ContactRoute() {
 
 /** All page URLs of the app. Role rules live in RequireAuth. */
 export default function App() {
+  useEffect(() => {
+    document.title = 'EDUNEX';
+  }, []);
+
   return (
     <Routes>
       <Route element={<GuestOnly />}>

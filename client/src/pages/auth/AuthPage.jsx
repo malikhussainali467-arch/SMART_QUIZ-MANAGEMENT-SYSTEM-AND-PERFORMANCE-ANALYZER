@@ -190,7 +190,7 @@ export default function AuthPage({ mode }) {
       >
         <div className="brand">
           <span className="brand-mark"><GraduationCap size={22} /></span>
-          Smart Quiz
+          EDUNEX
         </div>
 
         <div>

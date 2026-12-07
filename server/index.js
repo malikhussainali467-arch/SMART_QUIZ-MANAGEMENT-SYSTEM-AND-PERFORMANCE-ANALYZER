@@ -5,12 +5,22 @@ import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { seedDemoData } from './seed/seedData.js';
 
 async function main() {
-  console.log('Starting Smart Quiz...');
+  console.log('Starting EDUNEX...');
   await connectDatabase();
   if (env.seedDemo) await seedDemoData();
 
-  app.listen(env.port, () => {
-    console.log(`\n  Smart Quiz is ready ->  http://localhost:${env.port}\n`);
+  const server = app.listen(env.port, () => {
+    console.log(`\n  EDUNEX is ready ->  http://localhost:${env.port}\n`);
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`\n[ERROR] Port ${env.port} is already in use by another running process.`);
+      console.error(`Please stop the existing process or change PORT in your .env file.\n`);
+    } else {
+      console.error('Server error:', err.message);
+    }
+    process.exit(1);
   });
 }
 

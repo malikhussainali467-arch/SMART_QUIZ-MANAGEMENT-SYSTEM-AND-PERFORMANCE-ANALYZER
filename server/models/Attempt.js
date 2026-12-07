@@ -2,7 +2,7 @@ import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/db.js';
 import { BaseModel } from './BaseModel.js';
 
-export class Attempt extends BaseModel {}
+export class Attempt extends BaseModel { }
 
 Attempt.init(
   {
@@ -26,7 +26,7 @@ Attempt.init(
     },
     passPercent: {
       type: DataTypes.FLOAT,
-      defaultValue: 50,
+      defaultValue: 60,
     },
     items: {
       type: DataTypes.JSON,

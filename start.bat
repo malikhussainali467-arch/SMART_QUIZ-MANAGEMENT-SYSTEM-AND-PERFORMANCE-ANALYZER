@@ -1,5 +1,5 @@
 @echo off
-REM Double-click to run Smart Quiz on Windows.
+REM Double-click to run EDUNEX on Windows.
 cd /d "%~dp0"
 if not exist node_modules (
   echo Installing dependencies - first time only, needs internet...

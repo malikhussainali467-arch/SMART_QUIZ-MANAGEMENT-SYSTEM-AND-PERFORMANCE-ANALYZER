@@ -1,10 +1,13 @@
 // The only place that talks to the server. Every call returns JSON or throws an Error with a readable message.
-const TOKEN_KEY = 'smartquiz_token';
+const TOKEN_KEY = 'edunex_token';
 
 export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
+  get: () => localStorage.getItem(TOKEN_KEY) || localStorage.getItem('smartquiz_token'),
   set: (token) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  clear: () => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem('smartquiz_token');
+  },
 };
 
 async function request(method, url, body) {

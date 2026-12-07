@@ -25,7 +25,7 @@ export default function TakeQuizPage() {
 
   const answersRef = useRef({});
   const submitted = useRef(false);
-  const storageKey = `smartquiz_attempt_${id}`;
+  const storageKey = `edunex_attempt_${id}`;
   answersRef.current = answers;
 
   // Load the attempt (and restore answers saved in this browser after a refresh)
@@ -33,7 +33,7 @@ export default function TakeQuizPage() {
     api.get(`/attempts/${id}`)
       .then((res) => {
         if (res.attempt.status === 'submitted') return navigate(`/results/${id}`, { replace: true });
-        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        const saved = JSON.parse(localStorage.getItem(storageKey) || localStorage.getItem(`smartquiz_attempt_${id}`) || 'null');
         if (saved) {
           setAnswers(saved.answers || {});
           setFlags(saved.flags || {});
@@ -68,6 +68,16 @@ export default function TakeQuizPage() {
   const setAnswer = (questionId, value) => setAnswers((prev) => ({ ...prev, [questionId]: value }));
 
   async function submit() {
+    const unansweredCount = data.questions.filter((item) => {
+      const a = answersRef.current[item.id];
+      return a?.selected === undefined || a?.selected === null;
+    }).length;
+
+    if (unansweredCount > 0) {
+      toast.error(`Please answer all questions before submitting. ${unansweredCount} question(s) remaining.`);
+      return;
+    }
+
     if (submitted.current) return;
     submitted.current = true;
     setSubmitting(true);
@@ -144,7 +154,7 @@ export default function TakeQuizPage() {
               {index < questions.length - 1 ? (
                 <button className="btn btn-primary" onClick={() => setIndex(index + 1)}>Next <ChevronRight size={18} /></button>
               ) : (
-                <button className="btn btn-primary" onClick={() => setConfirming(true)}><Send size={16} /> Finish quiz</button>
+                <button className="btn btn-primary" onClick={() => setConfirming(true)}><Send size={16} /> {unanswered > 0 ? `Finish quiz (${unanswered} left)` : 'Finish quiz'}</button>
               )}
             </div>
           </div>
@@ -169,23 +179,48 @@ export default function TakeQuizPage() {
             <span><i className="dot" style={{ background: 'var(--accent)' }} /> Answered ({answeredCount})</span>
             <span><i className="dot" style={{ background: 'var(--warn)' }} /> Flagged ({Object.values(flags).filter(Boolean).length})</span>
           </div>
-          <button className="btn btn-primary btn-block" style={{ marginTop: 18 }} onClick={() => setConfirming(true)}><Send size={16} /> Submit quiz</button>
+          <button className="btn btn-primary btn-block" style={{ marginTop: 18 }} onClick={() => setConfirming(true)}>
+            <Send size={16} /> {unanswered > 0 ? `Submit quiz (${unanswered} left)` : 'Submit quiz'}
+          </button>
         </aside>
       </div>
 
       {confirming && (
         <Modal
-          title="Submit your quiz?"
+          title={unanswered > 0 ? 'Cannot Submit: Quiz Incomplete' : 'Submit your quiz?'}
           onClose={() => setConfirming(false)}
           footer={
             <>
               <button className="btn btn-ghost" onClick={() => setConfirming(false)}>Keep working</button>
-              <button className="btn btn-primary" disabled={submitting} onClick={() => submit()}>{submitting ? 'Submitting…' : 'Submit now'}</button>
+              {unanswered > 0 ? (
+                <button
+                  className="btn btn-primary"
+                  onClick={() => {
+                    const firstUnansweredIndex = questions.findIndex((item) => !isAnswered(item));
+                    if (firstUnansweredIndex !== -1) setIndex(firstUnansweredIndex);
+                    setConfirming(false);
+                  }}
+                >
+                  Go to question {questions.findIndex((item) => !isAnswered(item)) + 1}
+                </button>
+              ) : (
+                <button className="btn btn-primary" disabled={submitting} onClick={() => submit()}>
+                  {submitting ? 'Submitting…' : 'Submit now'}
+                </button>
+              )}
             </>
           }
         >
           <p>You answered <strong>{answeredCount}</strong> of {questions.length} questions.</p>
-          {unanswered > 0 && <div className="notice notice-info" style={{ marginTop: 12 }}>{unanswered} unanswered question(s) will score zero.</div>}
+          {unanswered > 0 ? (
+            <div className="notice notice-bad" style={{ marginTop: 12 }}>
+              All questions must be answered before submitting. Please complete the remaining <strong>{unanswered}</strong> question(s).
+            </div>
+          ) : (
+            <div className="notice notice-good" style={{ marginTop: 12 }}>
+              All questions have been answered! Ready to submit.
+            </div>
+          )}
         </Modal>
       )}
     </div>
