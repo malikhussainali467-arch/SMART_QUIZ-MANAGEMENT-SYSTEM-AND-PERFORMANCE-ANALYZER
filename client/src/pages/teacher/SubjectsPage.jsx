@@ -3,10 +3,10 @@ import { Layers, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { api } from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
-import Async from '../../components/Async.jsx';
-import PageHeader from '../../components/PageHeader.jsx';
-import EmptyState from '../../components/EmptyState.jsx';
-import Modal from '../../components/Modal.jsx';
+import Async from '../../components/ui/Async.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import Modal from '../../components/ui/Modal.jsx';
 
 const EMPTY = { name: '', description: '', color: '#6d4aff' };
 

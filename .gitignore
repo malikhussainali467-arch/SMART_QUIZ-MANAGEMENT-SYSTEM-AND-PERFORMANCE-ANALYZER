@@ -2,3 +2,5 @@ node_modules/
 data/
 .env
 client/node_modules/
+client/coverage/
+/nbproject/private/

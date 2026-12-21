@@ -1,15 +1,19 @@
 {
-  "name": "smart-quiz",
+  "name": "edunex",
   "version": "1.0.0",
-  "description": "Smart Quiz Management and Performance Analysis System (university project)",
+  "description": "EDUNEX Management and Performance Analysis System (university project)",
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "node server/index.js",
-    "dev": "node --watch server/index.js",
+    "start": "node server/src/index.js",
+    "build": "npm run client:build",
+    "dev": "node --watch server/src/index.js",
     "client:dev": "npm --prefix client run dev",
-    "client:build": "npm --prefix client install && npm --prefix client run build",
-    "reset-db": "node server/seed/resetDb.js"
+    "client:build": "npm --prefix client run build",
+    "test": "node --test server/tests/chat.test.js && npm --prefix client test",
+    "reset-db": "node server/src/seed/resetDb.js",
+    "postinstall": "npm --prefix client install --no-audit --no-fund",
+    "predev": "npm run build"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -18,6 +22,14 @@
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "sequelize": "^6.37.8",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
     "sqlite3": "^6.0.1"
+  },
+  "allowScripts": {
+    "sqlite3@6.0.1": true
+  },
+  "engines": {
+    "node": ">=24.13.0 <25"
   }
 }

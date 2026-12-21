@@ -1,19 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, ClipboardList, Clock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { BarChart3, ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../api/client.js';
+import { useSocket } from '../../context/SocketContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
-import Async from '../../components/Async.jsx';
-import PageHeader from '../../components/PageHeader.jsx';
-import EmptyState from '../../components/EmptyState.jsx';
-import QuizForm from '../../components/QuizForm.jsx';
+import Async from '../../components/ui/Async.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import QuizForm from '../../components/forms/QuizForm.jsx';
 
 export default function QuizzesPage() {
   const toast = useToast();
+  const { socket } = useSocket();
   const quizzes = useFetch(() => api.get('/quizzes'), []);
   const subjects = useFetch(() => api.get('/subjects'), []);
   const [editing, setEditing] = useState(null); // null | 'new' | full quiz document
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const reload = () => quizzes.reload();
+    const onAttemptSubmitted = (payload) => {
+      quizzes.reload();
+      if (payload?.studentName && payload?.quizTitle) {
+        toast.success(`${payload.studentName} submitted "${payload.quizTitle}" (${Math.round(payload.percentage)}%)`);
+      }
+    };
+    socket.on('attempt:submitted', onAttemptSubmitted);
+    socket.on('quiz:updated', reload);
+    socket.on('quiz:deleted', reload);
+    return () => {
+      socket.off('attempt:submitted', onAttemptSubmitted);
+      socket.off('quiz:updated', reload);
+      socket.off('quiz:deleted', reload);
+    };
+  }, [socket, quizzes.reload, toast]);
 
   async function openEditor(quiz) {
     try {
@@ -66,8 +87,8 @@ export default function QuizzesPage() {
                         <div><span className="badge" style={{ background: `${q.subject.color}22`, color: q.subject.color }}>{q.subject.name}</span></div>
                       </td>
                       <td className="muted small">
-                        {q.size} of {q.poolSize} questions<br />
-                        <Clock size={13} style={{ display: 'inline', verticalAlign: '-2px' }} /> {q.durationMinutes ? `${q.durationMinutes} min` : 'Untimed'} · pass {q.passPercent}%
+                        {q.size} questions<br />
+                        Pass {q.passPercent}%
                       </td>
                       <td className="num">{q.attemptCount}</td>
                       <td>
@@ -77,7 +98,7 @@ export default function QuizzesPage() {
                       </td>
                       <td>
                         <div className="row" style={{ gap: 6 }}>
-                          <Link to={`/teacher/quizzes/${q._id}`} className="btn btn-soft btn-sm"><BarChart3 size={15} /> Results</Link>
+                          <Link to={`/teacher/quizzes/${q._id}`} className="btn btn-soft btn-sm"><BarChart3 size={15} /> Live classroom &amp; results</Link>
                           <button className="icon-btn" aria-label="Edit quiz" onClick={() => openEditor(q)}><Pencil size={16} /></button>
                           <button className="icon-btn" aria-label="Delete quiz" onClick={() => remove(q)}><Trash2 size={16} /></button>
                         </div>
