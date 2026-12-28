@@ -120,6 +120,15 @@ CREATE TABLE IF NOT EXISTS `contact_messages` (
   `updated_at` DATETIME NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS `contact_emails` (
+  `message_id` VARCHAR(36) PRIMARY KEY REFERENCES `contact_messages` (`id`) ON DELETE CASCADE,
+  `role` VARCHAR(255) NOT NULL,
+  `attempts` INTEGER NOT NULL DEFAULT 0,
+  `next_attempt` DATETIME,
+  `provider_id` VARCHAR(255)
+);
+CREATE INDEX IF NOT EXISTS `contact_emails_next_attempt` ON `contact_emails` (`next_attempt`);
+
 -- ------------------------------------------------------------
 -- INDEXES FOR FAST QUERIES & FOREIGN KEY PERFORMANCE
 -- ------------------------------------------------------------

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, GraduationCap, Mail, MessageSquare, Send } from 'lucide-react';
+import { CheckCircle2, Clock, Mail, MessageSquare, Send } from 'lucide-react';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -26,7 +26,10 @@ export default function ContactPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const accepted = receipt?.emailStatus === 'accepted';
+  const queued = receipt?.emailStatus === 'queued';
+  const ReceiptIcon = queued ? Clock : CheckCircle2;
 
   // Update prefilled name and email when user loads or changes
   useEffect(() => {
@@ -37,7 +40,7 @@ export default function ContactPage() {
         email: prev.email || user.email || '',
       }));
     }
-  }, [user]);
+  }, [user?.name, user?.email]);
 
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -46,6 +49,7 @@ export default function ContactPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     setError('');
 
     const trimmedName = form.name.trim();
@@ -78,7 +82,7 @@ export default function ContactPage() {
         message: trimmedMessage,
       });
 
-      setSubmitted(true);
+      setReceipt({ ...res, email: trimmedEmail });
       toast.success(res.message || 'Thanks, we received your message.');
     } catch (err) {
       setError(err.message || 'Failed to send message. Please try again.');
@@ -89,7 +93,7 @@ export default function ContactPage() {
   }
 
   function handleReset() {
-    setSubmitted(false);
+    setReceipt(null);
     setForm({
       name: user?.name || '',
       email: user?.email || '',
@@ -102,37 +106,28 @@ export default function ContactPage() {
   const charCount = form.message.trim().length;
 
   return (
-    <div className="stack" style={{ maxWidth: 760, margin: '0 auto' }}>
+    <div className="contact-page">
       <PageHeader
         title="Contact Us"
-        subtitle="Have a question about a quiz, need help, or want to share feedback? We'd love to hear from you."
+        subtitle="Report an issue, ask about a quiz or suggest an improvement."
       />
 
-      {submitted ? (
-        <div className="card" style={{ textAlign: 'center', padding: '48px 24px' }}>
-          <div style={{ display: 'grid', placeItems: 'center', marginBottom: 16 }}>
-            <span
-              style={{
-                display: 'grid',
-                placeItems: 'center',
-                width: 64,
-                height: 64,
-                borderRadius: '50%',
-                background: 'var(--good-bg)',
-                color: 'var(--good)',
-              }}
-            >
-              <CheckCircle2 size={36} />
-            </span>
-          </div>
-
-          <h2 style={{ fontSize: '1.5rem', marginBottom: 8 }}>Thanks, we received your message.</h2>
-          <p className="muted" style={{ maxWidth: 440, margin: '0 auto 24px' }}>
-            Our team will review your message. If a reply is needed, we will reach out to you at{' '}
-            <strong>{form.email}</strong>.
+      {receipt ? (
+        <div className="card contact-receipt" role="status">
+          <span className={accepted ? 'stat-icon good' : 'stat-icon'}>
+            <ReceiptIcon size={26} />
+          </span>
+          <h2>{accepted ? 'Message submitted' : 'Message saved'}</h2>
+          <p className="muted">
+            {accepted
+              ? 'EDUNEX submitted your report for email delivery to support.'
+              : queued
+                ? 'Email is delayed. EDUNEX will retry automatically. You don’t need to submit again.'
+                : 'EDUNEX saved your report, but email notifications are unavailable. No email was sent.'}
           </p>
-
-          <div className="row" style={{ justifyContent: 'center', gap: 12 }}>
+          <strong>Reference #{receipt.id.slice(0, 8).toUpperCase()}</strong>
+          <p className="small muted">Replies will go to <strong>{receipt.email}</strong>.</p>
+          <div className="row-wrap" style={{ justifyContent: 'center', gap: 12 }}>
             <button type="button" className="btn btn-primary" onClick={handleReset}>
               <MessageSquare size={16} /> Send another message
             </button>
@@ -156,7 +151,7 @@ export default function ContactPage() {
               </div>
             )}
 
-            <div className="form-grid">
+            <fieldset className="form-grid contact-fields" disabled={submitting}>
               <div className="field">
                 <label htmlFor="contact-name">
                   Your name <span className="muted">*</span>
@@ -168,17 +163,21 @@ export default function ContactPage() {
                   value={form.name}
                   onChange={handleChange('name')}
                   required
+                  autoComplete="name"
+                  minLength={2}
                   maxLength={100}
                 />
               </div>
 
               <div className="field">
                 <label htmlFor="contact-email">
-                  Email address <span className="muted">*</span>
+                  Reply email <span className="muted">*</span>
                 </label>
                 <input
                   id="contact-email"
                   type="email"
+                  autoComplete="email"
+                  maxLength={254}
                   className="input"
                   placeholder="e.g. alex@example.com"
                   value={form.email}
@@ -219,20 +218,25 @@ export default function ContactPage() {
                   </span>
                 </div>
                 <textarea
+                  aria-describedby="contact-note"
                   id="contact-message"
                   className="textarea"
                   style={{ minHeight: 140 }}
-                  placeholder="Describe your question, problem or suggestion in detail..."
+                  placeholder="Which quiz or page were you using? What happened?"
                   value={form.message}
                   onChange={handleChange('message')}
                   required
                   minLength={10}
                   maxLength={1000}
                 />
+                <div id="contact-note" className="small muted contact-note">
+                  <Mail size={16} aria-hidden="true" />
+                  <span>EDUNEX saves your report and emails it to support when enabled. Leave out passwords and access codes.</span>
+                </div>
               </div>
-            </div>
+            </fieldset>
 
-            <div className="row spread" style={{ paddingTop: 8, borderTop: '1px solid var(--line)' }}>
+            <div className="row-wrap contact-actions">
               <span className="small muted">
                 {user ? (
                   <>

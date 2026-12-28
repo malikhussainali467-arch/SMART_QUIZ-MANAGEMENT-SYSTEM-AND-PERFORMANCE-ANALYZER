@@ -28,6 +28,7 @@ const TEACHER_NAV = [
   { to: '/teacher/quizzes', label: 'Quizzes', icon: ClipboardList },
   { to: '/teacher/subjects', label: 'Subjects & topics', icon: Layers },
   { to: '/teacher/questions', label: 'Question bank', icon: CircleHelp },
+  { to: '/contact', label: 'Contact us', icon: MessageSquare },
 ];
 
 /** Sidebar + top bar shared by every logged-in page. */

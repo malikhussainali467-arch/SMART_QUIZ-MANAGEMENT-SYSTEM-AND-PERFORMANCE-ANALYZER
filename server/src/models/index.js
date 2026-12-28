@@ -1,3 +1,4 @@
+import './ContactEmail.js';
 import { User } from './User.js';
 import { Subject } from './Subject.js';
 import { Topic } from './Topic.js';

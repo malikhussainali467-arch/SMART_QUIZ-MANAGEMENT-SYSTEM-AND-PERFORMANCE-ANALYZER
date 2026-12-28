@@ -5,12 +5,15 @@ import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { seedDemoData } from './seed/seedData.js';
 import { initSocket } from './socket/index.js';
+import { startEmailRetries } from './services/contactEmail.js';
 
+let emailTimer;
 async function main() {
   console.log('Starting EDUNEX...');
   await connectDatabase();
   if (env.seedDemo) await seedDemoData();
 
+  emailTimer = startEmailRetries();
   const server = http.createServer(app);
   initSocket(server);
 
@@ -30,6 +33,7 @@ async function main() {
 }
 
 async function shutdown() {
+  clearInterval(emailTimer);
   await disconnectDatabase();
   process.exit(0);
 }

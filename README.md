@@ -50,4 +50,33 @@ The chat uses local code and does not call an AI service. To preserve existing a
 
 - `npm run build` compiles the React site to client/dist.
 - `npm start` serves the compiled site and API.
-- `npm test` runs the chatbot and client tests.
+- `npm test` runs the chatbot, contact and client tests.
+
+## Contact Us email
+
+Students and teachers can open **Contact us** in the sidebar. Visitors can use the link on the login page. Enter a working reply address, especially when using a demo account. The address is provided by the sender and is not proof of identity.
+
+1. Create a sending key at https://resend.com/api-keys. For a classroom test, use the email address associated with that Resend account as the receiving inbox.
+2. In Railway, open the EDUNEX project, select the **edunex** service, then **Variables**. Add `RESEND_API_KEY` and `CONTACT_TO` (one receiving email address). Keep the key private. For local testing put these two settings in the root `.env` and restart the server.
+3. The default sender, `onboarding@resend.dev`, is for testing with your own Resend inbox. For public use verify a sending domain at https://resend.com/domains and set `CONTACT_FROM` to a plain address on that domain. Keep the existing DB_STORAGE setting and volume. Never put credentials into the React app or Git.
+4. Deploy this version to Railway. For a CLI deployment from the extracted project root, run `railway link`, select EDUNEX, production and edunex, confirm with `railway status`, then run `railway up --service edunex`.
+5. Visit /contact, choose **Report a problem**, and submit a test using a real reply address. Look for the same reference number in the receiving inbox and check the Reply address. Check spam and the Resend email log if needed.
+
+The server first saves each report in SQLite. With email enabled it submits a plain text notification over HTTPS to the configured inbox. The notification includes the form contents, authenticated role or visitor label, timestamp and reference. Email acceptance means Resend accepted the request. Delivery can still fail later. Check the provider log for the final outcome.
+
+If the request fails, EDUNEX retries after 1, 5, 15, 60 and 180 minutes, using the same delivery key. The queue survives restarts on the persistent volume. Without email settings, the page shows that the report was saved only. Old, demo and save-only reports are never emailed automatically. No public endpoint exposes these records.
+
+Inspect delivery state privately in SQLite using this query. The reference matches the receipt on the website.
+
+```sql
+SELECT upper(substr(m.id, 1, 8)) AS reference, m.subject, m.created_at,
+       CASE WHEN e.provider_id IS NOT NULL THEN 'accepted'
+            WHEN e.next_attempt IS NOT NULL THEN 'queued'
+            WHEN e.message_id IS NULL THEN 'saved only'
+            ELSE 'retries exhausted' END AS email_status
+FROM contact_messages AS m
+LEFT JOIN contact_emails AS e ON e.message_id = m.id
+ORDER BY m.created_at DESC;
+```
+
+Run `node --test server/tests/contact.test.js` for the contact API tests. The tests use in-memory SQLite and simulate the email provider without contacting a real mailbox.
