@@ -31,7 +31,7 @@ async function fillValidSignUpForm(user, overrides = {}) {
   const values = {
     firstName: 'Waqas',
     lastName: 'Ahmad',
-    email: 'waqas@example.com',
+    email: 'waqas@gmail.com',
     password: 'StrongPassword!1',
     confirmPassword: 'StrongPassword!1',
     ...overrides,
@@ -221,10 +221,21 @@ describe('AuthPage - Sign Up Form', () => {
     await user.click(screen.getByRole('button', { name: 'Sign Up' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Please enter your email address.');
 
-    await user.type(screen.getByLabelText('Email'), 'waqas@example.com');
+    await user.type(screen.getByLabelText('Email'), 'waqas@gmail.com');
     await user.click(screen.getByRole('button', { name: 'Sign Up' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Please enter a password.');
 
+    expect(mockRegister).not.toHaveBeenCalled();
+  });
+
+  test.each(['student', 'teacher'])('rejects a non-Gmail signup for a %s', async role => {
+    const user = userEvent.setup();
+    renderAuthPage('register');
+    await user.click(screen.getByRole('button', { name: 'I am a ' + role }));
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(/@gmail.com/);
+    await fillValidSignUpForm(user, { email: 'person@quiz.com' });
+    await user.click(screen.getByRole('button', { name: 'Sign Up' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Use a valid @gmail.com address to sign up.');
     expect(mockRegister).not.toHaveBeenCalled();
   });
 
@@ -263,7 +274,7 @@ describe('AuthPage - Sign Up Form', () => {
 
     await user.type(screen.getByLabelText('First name'), 'Waqas');
     await user.type(screen.getByLabelText('Last name'), 'Ahmad');
-    await user.type(screen.getByLabelText('Email'), 'waqas@example.com');
+    await user.type(screen.getByLabelText('Email'), 'waqas@gmail.com');
 
     // Too short
     await user.type(screen.getByLabelText('New password'), 'Short!1');
@@ -326,7 +337,7 @@ describe('AuthPage - Sign Up Form', () => {
     await fillValidSignUpForm(user, {
       firstName: '  Waqas ',
       lastName: ' Ahmad ',
-      email: ' waqas@example.com ',
+      email: ' Waqas@GMAIL.COM ',
     });
     await user.click(screen.getByRole('button', { name: 'Sign Up' }));
 
@@ -335,7 +346,7 @@ describe('AuthPage - Sign Up Form', () => {
         firstName: 'Waqas',
         lastName: 'Ahmad',
         name: 'Waqas Ahmad',
-        email: 'waqas@example.com',
+        email: 'waqas@gmail.com',
         password: 'StrongPassword!1',
         confirmPassword: 'StrongPassword!1',
         role: 'student',

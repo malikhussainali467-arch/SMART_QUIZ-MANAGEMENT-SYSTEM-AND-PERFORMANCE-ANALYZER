@@ -18,6 +18,12 @@ The supplied SQLite database lives in data/quiz.sqlite and persists between runs
 | Teacher | teacher@quiz.com | teacher123 |
 | Student | student@quiz.com | student123 |
 
+## Account email
+
+New students and teachers must sign up with an address ending in `@gmail.com` and a separate EDUNEX password. The form and API share the same format check. EDUNEX does not verify mailbox ownership or sign in through Google. Existing accounts, including both demo logins, still use their original addresses.
+
+Run `node --test server/tests/auth.test.js` to test registration and login using temporary in-memory data.
+
 ## Demonstrate the client–server model
 
 1. In a normal browser window, choose **Try as teacher**. In **Quizzes**, open **Live classroom & results** for a published quiz. Keep the report visible.
@@ -50,7 +56,7 @@ The chat uses local code and does not call an AI service. To preserve existing a
 
 - `npm run build` compiles the React site to client/dist.
 - `npm start` serves the compiled site and API.
-- `npm test` runs the chatbot, contact and client tests.
+- `npm test` runs the authentication, chatbot, contact and client tests.
 
 ## Contact Us email
 

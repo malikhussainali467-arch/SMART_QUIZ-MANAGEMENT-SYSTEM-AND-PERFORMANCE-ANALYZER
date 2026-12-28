@@ -1,3 +1,4 @@
+import { isSignupEmail, normalizeEmail, signupEmailError } from '../../../../shared/accountEmail.js';
 import { FaqButton } from '../../components/ui/FaqChat.jsx';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -75,7 +76,7 @@ export default function AuthPage({ mode }) {
     if (isLogin) {
       setBusy(true);
       try {
-        const user = await login(form.email, form.password);
+        const user = await login(normalizeEmail(form.email), form.password);
         navigate(homeFor(user));
       } catch (err) {
         setError(err.message);
@@ -106,6 +107,11 @@ export default function AuthPage({ mode }) {
 
     if (!form.email.trim()) {
       setError('Please enter your email address.');
+      return;
+    }
+
+    if (!isSignupEmail(form.email)) {
+      setError(signupEmailError);
       return;
     }
 
@@ -150,7 +156,7 @@ export default function AuthPage({ mode }) {
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         name: `${form.firstName.trim()} ${form.lastName.trim()}`,
-        email: form.email.trim(),
+        email: normalizeEmail(form.email),
         password: form.password,
         confirmPassword: form.confirmPassword,
         role: form.role,
@@ -263,8 +269,14 @@ export default function AuthPage({ mode }) {
               onChange={set('email')}
               required
               autoComplete="email"
-              placeholder="name@example.com"
+              placeholder="yourname@gmail.com"
+              aria-describedby={isLogin ? undefined : 'signup-email-help'}
             />
+            {!isLogin && (
+              <span className="field-msg muted" id="signup-email-help">
+                Use your @gmail.com address and create a separate EDUNEX password.
+              </span>
+            )}
           </div>
 
           <div className="field">

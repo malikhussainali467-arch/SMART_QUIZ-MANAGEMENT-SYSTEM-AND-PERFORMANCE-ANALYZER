@@ -1,3 +1,4 @@
+import { isSignupEmail, normalizeEmail, signupEmailError } from '../../../shared/accountEmail.js';
 import { User } from '../models/User.js';
 import { env } from '../config/env.js';
 import { signToken } from '../middleware/auth.js';
@@ -8,9 +9,11 @@ const reply = (user) => ({ token: signToken(user), user });
 export const register = asyncHandler(async (req, res) => {
   const { firstName, lastName, name, email, password, confirmPassword, role = 'student' } = req.body || {};
 
-  if (!email || !String(email).trim()) {
+  const cleanEmail = normalizeEmail(email);
+  if (!cleanEmail) {
     throw new HttpError(400, 'Email is required');
   }
+  if (!isSignupEmail(cleanEmail)) throw new HttpError(400, signupEmailError);
   if (!password) {
     throw new HttpError(400, 'Password is required');
   }
@@ -55,7 +58,6 @@ export const register = asyncHandler(async (req, res) => {
     throw new HttpError(400, 'Passwords do not match');
   }
 
-  const cleanEmail = String(email).trim().toLowerCase();
   if (await User.findOne({ email: cleanEmail })) {
     throw new HttpError(409, 'An account with this email already exists');
   }
@@ -71,7 +73,7 @@ export const register = asyncHandler(async (req, res) => {
 
 export const login = asyncHandler(async (req, res) => {
   requireFields(req.body, ['email', 'password']);
-  const user = await User.findOne({ email: req.body.email.toLowerCase() });
+  const user = await User.findOne({ email: normalizeEmail(req.body.email) });
   if (!user || !(await user.verifyPassword(req.body.password))) throw new HttpError(401, 'Wrong email or password');
   res.json(reply(user));
 });
